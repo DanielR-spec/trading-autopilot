@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101411" />
+    <title>Northstar Paper Desk</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Northstar Paper Desk home">
+          <span class="brand-mark">N</span>
+          <span><strong>northstar</strong><small>PAPER DESK</small></span>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav aria-label="Main navigation">
+          <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+          <a class="nav-item" href="#strategy"><span class="nav-icon">⌁</span> Strategy lab</a>
+          <a class="nav-item" href="#activity"><span class="nav-icon">↗</span> Activity</a>
+        </nav>
+
+        <section class="sidebar-account" aria-label="Simulation account">
+          <div class="account-avatar">P</div>
+          <div><strong>Paper account</strong><small>Local simulation</small></div>
+          <span class="status-dot"></span>
+        </section>
+        <p class="sidebar-note">No broker connection.<br />No real orders or money.</p>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">TRADING WORKSPACE <span class="crumb">/</span> OVERVIEW</div>
+            <h1>Paper trading</h1>
+          </div>
+          <div class="header-actions">
+            <span class="simulation-pill"><span></span> SIMULATION ONLY</span>
+            <button class="button button-quiet" id="step-button" type="button">Advance one day</button>
+            <button class="button button-quiet" id="reset-button" type="button">Reset</button>
+            <button class="button button-primary" id="run-button" type="button">▶ <span>Start simulation</span></button>
+          </div>
+        </header>
+
+        <div class="demo-banner" role="note">
+          <span class="banner-icon">i</span>
+          <span><strong>Demo mode.</strong> Prices below are synthetic—not live quotes. Trades are simulated and cannot reach a broker. Paper results do not predict live performance.</span>
+        </div>
+
+        <section class="metrics-grid" aria-label="Account summary">
+          <article class="metric-card">
+            <div class="metric-top"><span>Paper equity</span><span class="metric-icon">◈</span></div>
+            <strong class="metric-value" id="equity-value">$25,000.00</strong>
+            <div class="metric-caption">Starting paper balance: <span id="starting-balance">$25,000.00</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Open position</span><span class="metric-icon">▤</span></div>
+            <strong class="metric-value" id="position-value">—</strong>
+            <div class="metric-caption" id="position-caption">No simulated shares held</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Total return</span><span class="metric-icon">↗</span></div>
+            <strong class="metric-value" id="return-value">$0.00</strong>
+            <div class="metric-caption">Since simulation started</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Cash available</span><span class="metric-icon">◉</span></div>
+            <strong class="metric-value" id="cash-value">$25,000.00</strong>
+            <div class="metric-caption">Cash-only simulation</div>
+          </article>
+        </section>
+
+        <div class="content-grid">
+          <section class="panel chart-panel" aria-labelledby="chart-heading">
+            <div class="panel-heading">
+              <div>
+                <div class="panel-kicker">ACCOUNT PERFORMANCE</div>
+                <h2 id="chart-heading">Equity curve</h2>
+              </div>
+              <label class="select-wrap" for="symbol-select">
+                <span class="sr-only">Choose demo symbol</span>
+                <select id="symbol-select">
+                  <option value="SPY">SPY · S&amp;P 500 ETF</option>
+                  <option value="QQQ">QQQ · Nasdaq 100 ETF</option>
+                  <option value="AAPL">AAPL · Apple</option>
+                </select>
+              </label>
+            </div>
+            <div class="chart-legend"><span class="legend-line"></span> Simulated equity <span class="chart-period">90 simulated sessions</span></div>
+            <div class="chart-wrap">
+              <div class="chart-y-labels" aria-hidden="true"><span id="chart-high">$25,000</span><span id="chart-mid">$24,000</span><span id="chart-low">$23,000</span></div>
+              <svg id="equity-chart" viewBox="0 0 800 260" role="img" aria-label="Simulated paper account equity over time">
+                <defs>
+                  <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#a7ef75" stop-opacity=".22" />
+                    <stop offset="100%" stop-color="#a7ef75" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <path id="chart-area" class="chart-area"></path>
+                <path id="chart-line" class="chart-line"></path>
+                <circle id="chart-dot" class="chart-dot" r="4"></circle>
+              </svg>
+            </div>
+            <div class="chart-x-labels"><span>Start</span><span id="chart-day-label">Session 90</span></div>
+            <div class="chart-footer">
+              <span><span class="status-dot"></span> <span id="simulation-status">Paused</span></span>
+              <span id="simulation-day">Simulated day 90</span>
+              <span>Data: generated demo series</span>
+            </div>
+          </section>
+
+          <section class="panel strategy-panel" id="strategy" aria-labelledby="strategy-heading">
+            <div class="panel-heading">
+              <div>
+                <div class="panel-kicker">AUTOMATED RULES</div>
+                <h2 id="strategy-heading">Strategy &amp; limits</h2>
+              </div>
+              <span class="strategy-badge">RULE-BASED</span>
+            </div>
+            <div class="strategy-name"><span class="strategy-symbol">SMA</span><div><strong>Moving average crossover</strong><small>10-session / 30-session</small></div></div>
+            <p class="strategy-description">Simulates a buy when the short average is above the long average, and a sell when it falls below. No AI-generated trade decisions.</p>
+            <div class="setting-row">
+              <label for="max-position">Max position size</label>
+              <div class="setting-control"><input id="max-position" type="number" min="1" max="25" step="1" value="10" /><span>% equity</span></div>
+            </div>
+            <div class="setting-row">
+              <label for="daily-stop">Daily loss stop</label>
+              <div class="setting-control"><input id="daily-stop" type="number" min="0.5" max="10" step="0.5" value="3" /><span>% equity</span></div>
+            </div>
+            <div class="setting-row">
+              <label for="commission">Simulated commission</label>
+              <div class="setting-control"><input id="commission" type="number" min="0" max="100" step="1" value="10" /><span>bps / trade</span></div>
+            </div>
+            <div class="risk-note"><span>⌑</span><p><strong>Safety limits are on.</strong> The simulator uses cash only, fractional shares, and pauses new simulated trades when the daily loss limit is reached.</p></div>
+            <button class="button button-outline" id="backtest-button" type="button">Run 180-session demo backtest <span>→</span></button>
+          </section>
+        </div>
+
+        <section class="panel activity-panel" id="activity" aria-labelledby="activity-heading">
+          <div class="panel-heading">
+            <div>
+              <div class="panel-kicker">PAPER ACCOUNT</div>
+              <h2 id="activity-heading">Recent activity</h2>
+            </div>
+            <span class="activity-count" id="activity-count">0 trades</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Action</th><th>Symbol</th><th>Quantity</th><th>Simulated price</th><th>Commission</th><th>Session</th></tr></thead>
+              <tbody id="activity-body"><tr class="empty-row"><td colspan="6">No simulated trades yet. Advance a session or start the simulation to see strategy activity.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <span>Northstar Paper Desk · Offline prototype</span>
+          <span>For software testing only · Not investment advice</span>
+        </footer>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
