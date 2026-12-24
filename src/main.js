@@ -10,6 +10,9 @@ const elements = {
   stepButton: document.querySelector("#step-button"),
   resetButton: document.querySelector("#reset-button"),
   backtestButton: document.querySelector("#backtest-button"),
+  aiButton: document.querySelector("#ai-explain-button"),
+  aiStatus: document.querySelector("#ai-status"),
+  aiOutput: document.querySelector("#ai-output"),
   symbol: document.querySelector("#symbol-select"),
   maxPosition: document.querySelector("#max-position"),
   dailyStop: document.querySelector("#daily-stop"),
@@ -39,6 +42,7 @@ let config = { ...DEFAULTS };
 let session = createPaperSession(elements.symbol.value, config);
 let timer = null;
 let toastTimer = null;
+let aiAvailable = false;
 
 function formatMoney(value) {
   return new Intl.NumberFormat("en-US", {
@@ -82,6 +86,63 @@ function showToast(message) {
   elements.toast.classList.add("visible");
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => elements.toast.classList.remove("visible"), 3600);
+}
+
+async function checkAIStatus() {
+  try {
+    const response = await fetch("./api/ai/status", { headers: { accept: "application/json" } });
+    if (!response.ok) throw new Error(`AI status endpoint returned HTTP ${response.status}.`);
+    const status = await response.json();
+    aiAvailable = status.configured === true;
+    elements.aiButton.disabled = !aiAvailable;
+    elements.aiStatus.textContent = aiAvailable
+      ? "AI explainer ready · only simulation data is sent"
+      : "AI server needs private API configuration before explanations are available.";
+  } catch {
+    aiAvailable = false;
+    elements.aiButton.disabled = true;
+    elements.aiStatus.textContent = "AI backend unavailable on this static Pages demo. No API key is sent from your browser.";
+  }
+}
+
+async function requestAIExplanation() {
+  if (!aiAvailable) return;
+  const currentConfig = readConfig();
+  if (!currentConfig) return;
+
+  elements.aiButton.disabled = true;
+  elements.aiOutput.textContent = "Preparing a plain-language explanation of this paper simulation…";
+  try {
+    const equity = session.cash + (session.shares * session.currentPrice);
+    const response = await fetch("./api/ai/explain", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        symbol: session.symbol,
+        recentPrices: session.prices.slice(-30),
+        cash: session.cash,
+        shares: session.shares,
+        equity,
+        startingCash: currentConfig.startingCash,
+        day: session.currentDay,
+        maxPositionPct: currentConfig.maxPositionPct,
+        dailyLossLimitPct: currentConfig.dailyLossLimitPct,
+        halted: session.halted,
+      }),
+      signal: AbortSignal.timeout(25_000),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || `AI backend returned HTTP ${response.status}.`);
+    elements.aiOutput.textContent = result.explanation;
+    elements.aiStatus.textContent = "Explanation based only on the current synthetic paper state.";
+  } catch (error) {
+    elements.aiOutput.textContent = error.message === "The operation was aborted due to timeout"
+      ? "The explanation request timed out. Please try again."
+      : `Could not get an explanation: ${error.message}`;
+    elements.aiStatus.textContent = "No trades were submitted.";
+  } finally {
+    elements.aiButton.disabled = !aiAvailable;
+  }
 }
 
 function updateChart() {
@@ -205,4 +266,7 @@ elements.backtestButton.addEventListener("click", () => {
   showToast(`Synthetic demo backtest: ${formatMoney(result.totalReturn)} (${result.totalReturnPct.toFixed(2)}%) return; max drawdown ${result.maxDrawdownPct.toFixed(2)}%. Not predictive.`);
 });
 
+elements.aiButton.addEventListener("click", requestAIExplanation);
+
 render();
+checkAIStatus();

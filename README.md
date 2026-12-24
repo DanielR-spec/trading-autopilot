@@ -16,6 +16,18 @@ Open <http://127.0.0.1:4173>. Run the focused engine tests with:
 npm test
 ```
 
+## Optional AI explanation (local server only)
+
+The AI feature only explains the fixed strategy and synthetic paper-account snapshot. It cannot make trade decisions or place orders. The browser sends only an allowlisted symbol, synthetic prices, and simulated account totals to the local server. The server sends that limited snapshot to OpenAI's Responses API; it never sends a key from the browser and does not store conversations (`store: false`).
+
+To enable it, obtain your own OpenAI API key and choose a model available to your API project. Keep the key private and start the local server with both values set in the server environment:
+
+```sh
+OPENAI_API_KEY=your_private_key OPENAI_MODEL=your_api_model npm start
+```
+
+Do not commit a key, paste it into this chat, or add it to frontend settings. The public GitHub Pages site is static and therefore does not have an AI backend configured; its AI button stays disabled. Adding AI to the public site requires a separately deployed, secured backend, private server-side key storage, authentication/abuse controls, and a spending limit. No paid service has been deployed or enabled.
+
 ## GitHub Pages
 
 The repository includes a GitHub Actions workflow that runs the tests, builds only the static frontend, and deploys `dist/` to GitHub Pages on pushes to `main`. Enable Pages in the repository settings and select **GitHub Actions** as the build and deployment source. The local `server.js`, test suite, and production checklist are not copied into the published site.

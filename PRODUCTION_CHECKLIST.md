@@ -9,6 +9,8 @@ This checklist distinguishes a static frontend launch from a multi-user financia
 - [x] No broker credentials or real order endpoint.
 - [ ] No account registration, sign-in, or cross-device persistence.
 - [ ] No live data, live trading, or support for multiple users.
+- [x] Optional local-server AI explanation UI and server-side endpoint; not enabled on public Pages.
+- [ ] Public AI backend deployment, private provider key, user authentication, and abuse/cost controls.
 
 ## Before inviting users to the public demo
 
@@ -24,6 +26,7 @@ This checklist distinguishes a static frontend launch from a multi-user financia
 ## Before adding user accounts or shared access
 
 - [ ] Select a backend/authentication provider (for example, Supabase Auth) and verify its data residency, privacy terms, pricing, and applicable Colombian requirements.
+- [ ] Deploy the AI endpoint behind authenticated, rate-limited server infrastructure; set provider keys as server secrets and configure a hard spend limit.
 - [ ] Define the account model: individual users only, or users belonging to shared teams/workspaces.
 - [ ] Require verified email, secure recovery, MFA for privileged access, session expiry, and account deletion/export.
 - [ ] Store private user data only on the backend; never put service-role keys or broker secrets in frontend code or GitHub Pages.
